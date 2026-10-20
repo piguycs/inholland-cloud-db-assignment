@@ -1,0 +1,13 @@
+services:
+  db:
+    image: docker.io/library/postgres:18.6-alpine3.24
+    environment:
+      POSTGRES_PASSWORD: "do-not-use-this-in-prod"
+    ports:
+      - "5432:5432"
+  buymyhouse.submitmortgageapplication:
+    image: buymyhouse.submitmortgageapplication
+    build:
+      context: .
+      dockerfile: BuyMyHouse.SubmitMortgageApplication/Dockerfile
+
