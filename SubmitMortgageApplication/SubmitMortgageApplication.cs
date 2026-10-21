@@ -3,13 +3,14 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using SubmitMortgageApplication.Dto;
+using SubmitMortgageApplication.Service;
 
 namespace SubmitMortgageApplication;
 
 // ReSharper disable ClassNeverInstantiated.Global
-public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger)
+public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger,
+                                       IMortgageApplicationService service)
 {
     [Function("SubmitMortgageApplication")]
     public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req)
@@ -35,7 +36,13 @@ public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger
         {
             return new BadRequestObjectResult("Invalid JSON body");
         }
+
+        var applicationId = await service.SubmitAsync(dto);
         
-        return new OkObjectResult(dto);
+        return new OkObjectResult(new
+        {
+            Response = "Your application has been submitted",
+            ApplicationId = applicationId,
+        });
     }
 }

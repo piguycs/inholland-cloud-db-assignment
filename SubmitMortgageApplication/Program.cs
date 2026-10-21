@@ -5,17 +5,25 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SubmitMortgageApplication.Data;
+using SubmitMortgageApplication.Service;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.ConfigureFunctionsWebApplication();
 
+var sqlConnection = builder.Configuration["PostgresConnectionString"]
+                    ?? throw new InvalidOperationException("PostgresConnectionString is missing");
+
+builder.Services.AddDbContext<AppDbContext>(options => 
+    options
+        .UseNpgsql(sqlConnection)
+        .UseSnakeCaseNamingConvention());
+
+builder.Services.AddScoped<IMortgageApplicationService, MortgageApplicationService>();
+
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
 {
-    var sqlConnection = builder.Configuration["PostgresConnectionString"];
-    
-    builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(sqlConnection))
-        .AddOpenTelemetry()
+    builder.Services.AddOpenTelemetry()
         .UseFunctionsWorkerDefaults()
         .UseAzureMonitorExporter();
 }
