@@ -9,3 +9,23 @@ services:
       - "5432:5432"
     volumes:
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mortgage_backend -d mortgages"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  az_func_submitmortgageapplication:
+    build:
+      dockerfile: SubmitMortgageApplication/Dockerfile
+      context: .
+    ports:
+      - "7053:80"
+    environment:
+      FUNCTIONS_WORKER_RUNTIME: dotnet-isolated
+      AzureWebJobsSecretStorageType: files
+      PostgresConnectionString: >-
+        Host=db;Port=5432;Database=mortgages;Username=mortgage_backend;Password=do-not-use-this-in-prod
+    depends_on:
+      db:
+        condition: service_healthy
