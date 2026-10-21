@@ -13,7 +13,7 @@ public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger
                                        IMortgageApplicationService service)
 {
     [Function("SubmitMortgageApplication")]
-    public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Anonymous, "post")] HttpRequest req)
+    public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req)
     {
         logger.LogTrace("Collecting Mortgage Application");
 
