@@ -16,6 +16,30 @@ CREATE TABLE IF NOT EXISTS mortgage_applications (
     created_at_utc TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Keep one eligibility result per application, including declined applications.
+-- The original application retains the applicant's income for future reference.
+CREATE TABLE IF NOT EXISTS mortgage_application_results (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    mortgage_application_id UUID NOT NULL UNIQUE REFERENCES mortgage_applications(id),
+    is_eligible BOOLEAN NOT NULL,
+    house_price NUMERIC(12, 2) NOT NULL,
+    created_at_utc TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    notification_sent_at_utc TIMESTAMPTZ,
+
+    -- Overnight results emailed at 08:00 expire at the following local midnight.
+    -- Convert Amsterdam midnight to an instant, accounting for daylight saving.
+    expires_at_utc TIMESTAMPTZ NOT NULL DEFAULT (
+        (DATE_TRUNC('day', NOW() AT TIME ZONE 'Europe/Amsterdam') + INTERVAL '1 day')
+        AT TIME ZONE 'Europe/Amsterdam'
+    ),
+    CHECK (expires_at_utc > created_at_utc)
+);
+
+-- The morning job selects unsent results whose expires_at_utc is still in the future.
+CREATE INDEX IF NOT EXISTS mortgage_application_results_pending_notification_idx
+    ON mortgage_application_results (created_at_utc, id)
+    WHERE notification_sent_at_utc IS NULL;
+
 -- Seed 5 fictional Dutch houses
 INSERT INTO houses (address, price)
 VALUES
