@@ -1,19 +1,25 @@
+using System.Text.Json;
+using CollectEligibleApplications.Service;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 
 namespace CollectEligibleApplications;
 
-public class CollectEligibleApplications(ILogger<CollectEligibleApplications> logger)
+public class CollectEligibleApplications(ILogger<CollectEligibleApplications> logger,
+                                         IMortgageApplicationService service)
 {
     [Function("CollectEligibleApplications")]
-    public void Run([TimerTrigger("0 0 8 * * *")] TimerInfo myTimer)
+    [QueueOutput("unsent-emails")]
+    public async Task<string[]> Run([TimerTrigger("0 0 8 * * *")] TimerInfo myTimer,
+                                    CancellationToken cancellationToken)
     {
-        logger.LogInformation("C# Timer trigger function executed at: {executionTime}", DateTime.Now);
+        logger.LogTrace("Collecting Eligible Mortgage Applications");
 
-        if (myTimer.ScheduleStatus is not null)
-        {
-            logger.LogInformation("Next timer schedule at: {nextSchedule}", myTimer.ScheduleStatus.Next);
-            
-        }
+        var applications = await service.GetEligibleAsync(cancellationToken);
+
+        logger.LogInformation("Collected {Count} eligible mortgage applications", applications.Count);
+
+        var iterator = applications.Select(application => JsonSerializer.Serialize(application));
+        return [ ..iterator ];
     }
 }

@@ -2,6 +2,7 @@
     "IsEncrypted": false,
     "Values": {
         "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-        "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated"
+        "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+        "PostgresConnectionString": "Host=localhost;Port=5432;Database=mortgages;Username=mortgage_backend;Password=do-not-use-this-in-prod"
     }
 }
