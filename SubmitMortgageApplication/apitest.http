@@ -11,6 +11,19 @@ Content-Type: application/json
   "houseId": 1
 }
 
+### Trigger the SubmitMortgageApplication function (Success, cheaper seeded house)
+
+POST http://localhost:7053/api/SubmitMortgageApplication
+Content-Type: application/json
+
+{
+  "email": "example@example.nl",
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "monthlyIncome": 3000.0,
+  "houseId": 2
+}
+
 ### Trigger the SubmitMortgageApplication function (Failure: House with that ID is not seeded)
 
 POST http://localhost:7053/api/SubmitMortgageApplication
