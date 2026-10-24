@@ -49,7 +49,7 @@ public class ProcessPendingApplication(ILogger<ProcessPendingApplication> logger
             MortgageApplicationId = application.Id,
             IsEligible = isEligible,
             CreatedAtUtc = createdAtUtc,
-            ExpiresAtUtc = TimeZoneInfo.ConvertTimeToUtc(expiresAtLocal, timeZone),
+            ExpiresAtUtc = TimeZoneInfo.ConvertTimeToUtc(expiresAtLocal, timeZone)
         };
 
         await service.MarkAsProcessedAsync(application, result, cancellationToken);

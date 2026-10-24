@@ -2,13 +2,13 @@ namespace CollectEligibleApplications.Models;
 
 public class MortgageApplicationResult
 {
-    public Guid Id { get; set; }
-    public Guid MortgageApplicationId { get; set; }
+    public Guid Id { get; init; }
+    public Guid MortgageApplicationId { get; init; }
 
-    public bool IsEligible { get; set; }
+    public bool IsEligible { get; init; }
 
-    public DateTime? NotificationSentAtUtc { get; set; }
-    public DateTime ExpiresAtUtc { get; set; }
+    public DateTime? NotificationSentAtUtc { get; init; }
+    public DateTime ExpiresAtUtc { get; init; }
 
-    public DateTime CreatedAtUtc { get; set; }
+    public DateTime CreatedAtUtc { get; init; }
 }

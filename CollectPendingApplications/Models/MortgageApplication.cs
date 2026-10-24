@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace CollectPendingApplications.Models;
 
 public class MortgageApplication
