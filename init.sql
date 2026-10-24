@@ -46,7 +46,7 @@ CREATE INDEX IF NOT EXISTS mortgage_application_results_pending_notification_idx
 INSERT INTO houses (address, price)
 VALUES
     ('Tulpengracht 142, 1018 ZZ Amsterdam', 485000.00),
-    ('Molenbloemstraat 27, 3012 ZZ Rotterdam', 325000.00),
+    ('Molenbloemstraat 27, 3012 ZZ Rotterdam', 300000.00),
     ('Zilverberklaan 83, 3584 ZZ Utrecht', 415000.00),
     ('Klaverhof 16, 5613 ZZ Eindhoven', 295000.00),
     ('Wilgenpad 204, 2516 ZZ Den Haag', 375000.00);
