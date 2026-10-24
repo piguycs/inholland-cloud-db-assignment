@@ -15,12 +15,16 @@ public class CollectEligibleApplications(ILogger<CollectEligibleApplications> lo
     {
         logger.LogTrace("Collecting Eligible Mortgage Applications");
 
-        var applications = await service.GetEligibleAsync(cancellationToken);
+        var applications = (await service.GetEligibleAsync(cancellationToken)).ToList();
 
         var messages = applications
             .Select(application => JsonSerializer.Serialize(application))
             .ToArray();
-        
+
+        // Clear before the output binding queues messages; a queue failure can lose notifications.
+        await service.ClearPendingNotificationsAsync(applications.Select(application => application.Id),
+                                                     cancellationToken);
+
         logger.LogInformation("Collected {Count} eligible mortgage applications", messages.Length);
 
         return messages;

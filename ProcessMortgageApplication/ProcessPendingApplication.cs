@@ -36,7 +36,6 @@ public class ProcessPendingApplication(ILogger<ProcessPendingApplication> logger
 
         var isEligible = eligibilityChecker.IsEligible(application.MonthlyIncome, application.House.Price);
 
-        // TODO(kunal): Notify the applicant about the eligibility result.
         logger.LogInformation("Mortgage application {ApplicationId} eligibility: {IsEligible}",
                               application.Id, isEligible);
 
@@ -48,6 +47,7 @@ public class ProcessPendingApplication(ILogger<ProcessPendingApplication> logger
         {
             MortgageApplicationId = application.Id,
             IsEligible = isEligible,
+            NotificationPending = true,
             CreatedAtUtc = createdAtUtc,
             ExpiresAtUtc = TimeZoneInfo.ConvertTimeToUtc(expiresAtLocal, timeZone)
         };

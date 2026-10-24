@@ -7,7 +7,7 @@ public class MortgageApplicationResult
 
     public bool IsEligible { get; init; }
 
-    public DateTime? NotificationSentAtUtc { get; init; }
+    public bool NotificationPending { get; init; }
     public DateTime ExpiresAtUtc { get; init; }
 
     public DateTime CreatedAtUtc { get; init; }

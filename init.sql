@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS mortgage_application_results (
     mortgage_application_id UUID NOT NULL UNIQUE REFERENCES mortgage_applications(id),
     is_eligible BOOLEAN NOT NULL,
 
-    notification_sent_at_utc TIMESTAMPTZ,
+    notification_pending BOOLEAN NOT NULL DEFAULT FALSE,
 
     -- Overnight results emailed at 08:00 expire at the following local midnight.
     -- Convert Amsterdam midnight to an instant, accounting for daylight saving.
@@ -37,10 +37,10 @@ CREATE TABLE IF NOT EXISTS mortgage_application_results (
     CHECK (expires_at_utc > created_at_utc)
 );
 
--- The morning job selects unsent results whose expires_at_utc is still in the future.
+-- The morning job selects pending results whose expires_at_utc is still in the future.
 CREATE INDEX IF NOT EXISTS mortgage_application_results_pending_notification_idx
     ON mortgage_application_results (created_at_utc, id)
-    WHERE notification_sent_at_utc IS NULL;
+    WHERE notification_pending = TRUE;
 
 -- Seed 5 fictional Dutch houses
 INSERT INTO houses (address, price)
