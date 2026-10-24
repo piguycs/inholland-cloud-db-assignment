@@ -1,0 +1,12 @@
+### Trigger the SubmitMortgageApplication function
+
+POST http://localhost:7053/api/SubmitMortgageApplication
+Content-Type: application/json
+
+{
+  "email": "example@example.nl",
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "monthlyIncome": 3000.0,
+  "houseId": 1
+}

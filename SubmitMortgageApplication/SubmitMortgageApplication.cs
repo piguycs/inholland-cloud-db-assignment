@@ -8,7 +8,6 @@ using SubmitMortgageApplication.Service;
 
 namespace SubmitMortgageApplication;
 
-// ReSharper disable ClassNeverInstantiated.Global
 public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger,
                                        IMortgageApplicationService service)
 {
