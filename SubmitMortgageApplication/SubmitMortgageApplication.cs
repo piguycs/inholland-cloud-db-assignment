@@ -2,10 +2,7 @@ using System.Text.Json;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using SubmitMortgageApplication.Dto;
 using SubmitMortgageApplication.Exception;
 using SubmitMortgageApplication.Service;
@@ -16,7 +13,8 @@ public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger
                                        IMortgageApplicationService service)
 {
     [Function("SubmitMortgageApplication")]
-    public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req)
+    public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req,
+                                        CancellationToken ct)
     {
         logger.LogTrace("Collecting Mortgage Application");
 
@@ -28,7 +26,7 @@ public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger
         MortgageApplicationReq? dto;
         try
         {
-            dto = await req.ReadFromJsonAsync<MortgageApplicationReq>();
+            dto = await req.ReadFromJsonAsync<MortgageApplicationReq>(ct);
         }
         catch (JsonException)
         {
@@ -42,7 +40,7 @@ public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger
 
         try
         {
-            var applicationId = await service.SubmitAsync(dto);
+            var applicationId = await service.SubmitAsync(dto, ct);
 
             return new OkObjectResult(new
             {

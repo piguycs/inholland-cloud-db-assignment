@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS mortgage_applications (
     last_name TEXT NOT NULL,
     monthly_income NUMERIC(12, 2) NOT NULL,
     house_id BIGINT NOT NULL REFERENCES houses(id),
+    is_processed BOOLEAN NOT NULL DEFAULT FALSE,
     created_at_utc TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

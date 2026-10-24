@@ -10,6 +10,7 @@ assignment submission, I have included these files in the repo.
 |-----------------------------------|----------------|
 |SubmitMortgageApplication          |HTTP            |
 |QueryAvailableHouses               |HTTP            |
+|CollectPendingApplications         |Timer (daily)   |
 
 ## License
 

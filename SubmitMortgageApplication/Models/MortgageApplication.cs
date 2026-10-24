@@ -11,5 +11,7 @@ public class MortgageApplication
     public decimal MonthlyIncome { get; set; }
     public long HouseId { get; set; }
 
+    public bool IsProcessed { get; set; }
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
