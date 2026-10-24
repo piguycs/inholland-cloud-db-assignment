@@ -1,0 +1,4 @@
+### Trigger the QueryAvailableHouses function
+
+GET http://localhost:7002/api/QueryAvailableHouses
+Accept: application/json
