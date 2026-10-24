@@ -22,8 +22,7 @@ CREATE TABLE IF NOT EXISTS mortgage_application_results (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     mortgage_application_id UUID NOT NULL UNIQUE REFERENCES mortgage_applications(id),
     is_eligible BOOLEAN NOT NULL,
-    house_price NUMERIC(12, 2) NOT NULL,
-    created_at_utc TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
     notification_sent_at_utc TIMESTAMPTZ,
 
     -- Overnight results emailed at 08:00 expire at the following local midnight.
@@ -32,6 +31,9 @@ CREATE TABLE IF NOT EXISTS mortgage_application_results (
         (DATE_TRUNC('day', NOW() AT TIME ZONE 'Europe/Amsterdam') + INTERVAL '1 day')
         AT TIME ZONE 'Europe/Amsterdam'
     ),
+
+    created_at_utc TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
     CHECK (expires_at_utc > created_at_utc)
 );
 

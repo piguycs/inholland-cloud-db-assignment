@@ -4,6 +4,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using MortgageEligibilityCheck;
 using ProcessMortgageApplication.Dto;
+using ProcessMortgageApplication.Models;
 using ProcessMortgageApplication.Service;
 
 namespace ProcessMortgageApplication;
@@ -35,10 +36,22 @@ public class ProcessPendingApplication(ILogger<ProcessPendingApplication> logger
 
         var isEligible = eligibilityChecker.IsEligible(application.MonthlyIncome, application.House.Price);
 
-        // TODO(kunal): Handle the eligibility result beyond logging.
+        // TODO(kunal): Notify the applicant about the eligibility result.
         logger.LogInformation("Mortgage application {ApplicationId} eligibility: {IsEligible}",
                               application.Id, isEligible);
 
-        await service.MarkAsProcessedAsync(application, cancellationToken);
+        var createdAtUtc = DateTime.UtcNow;
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam");
+        var expiresAtLocal = TimeZoneInfo.ConvertTimeFromUtc(createdAtUtc, timeZone).Date.AddDays(1);
+
+        var result = new MortgageApplicationResult
+        {
+            MortgageApplicationId = application.Id,
+            IsEligible = isEligible,
+            CreatedAtUtc = createdAtUtc,
+            ExpiresAtUtc = TimeZoneInfo.ConvertTimeToUtc(expiresAtLocal, timeZone),
+        };
+
+        await service.MarkAsProcessedAsync(application, result, cancellationToken);
     }
 }
