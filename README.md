@@ -9,6 +9,7 @@ assignment submission, I have included these files in the repo.
 |Function Name                      |Function Trigger|
 |-----------------------------------|----------------|
 |SubmitMortgageApplication          |HTTP            |
+|QueryAvailableHouses               |HTTP            |
 
 ## License
 

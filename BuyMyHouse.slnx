@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="QueryAvailableHouses/QueryAvailableHouses.csproj" />
   <Project Path="SubmitMortgageApplication/SubmitMortgageApplication.csproj" />
 </Solution>
