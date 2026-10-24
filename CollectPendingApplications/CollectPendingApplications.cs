@@ -17,7 +17,7 @@ public class CollectPendingApplications(ILogger<CollectPendingApplications> logg
 
         var applications = await service.GetPendingAsync(cancellationToken);
 
-        logger.LogInformation("Collected {Count} mortgage applications", applications.Count);
+        logger.LogInformation("Collected {Count} mortgage applications", applications.Count());
 
         var iterator = applications.Select(application => JsonSerializer.Serialize(application));
         return [ ..iterator ];

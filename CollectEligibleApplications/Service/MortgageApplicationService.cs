@@ -6,7 +6,7 @@ namespace CollectEligibleApplications.Service;
 
 public class MortgageApplicationService(AppDbContext db): IMortgageApplicationService
 {
-    public async Task<List<MortgageApplicationResult>> GetEligibleAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<MortgageApplicationResult>> GetEligibleAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
 

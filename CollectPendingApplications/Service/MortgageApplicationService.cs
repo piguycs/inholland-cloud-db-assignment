@@ -6,7 +6,7 @@ namespace CollectPendingApplications.Service;
 
 public class MortgageApplicationService(AppDbContext db): IMortgageApplicationService
 {
-    public async Task<List<MortgageApplication>> GetPendingAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<MortgageApplication>> GetPendingAsync(CancellationToken cancellationToken = default)
     {
         return await db.MortgageApplications
             .AsNoTracking()

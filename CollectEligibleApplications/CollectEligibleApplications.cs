@@ -17,7 +17,7 @@ public class CollectEligibleApplications(ILogger<CollectEligibleApplications> lo
 
         var applications = await service.GetEligibleAsync(cancellationToken);
 
-        logger.LogInformation("Collected {Count} eligible mortgage applications", applications.Count);
+        logger.LogInformation("Collected {Count} eligible mortgage applications", applications.Count());
 
         var iterator = applications.Select(application => JsonSerializer.Serialize(application));
         return [ ..iterator ];
