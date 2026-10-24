@@ -9,6 +9,8 @@ public class UserNotifier(ILogger<UserNotifier> logger) : IUserNotifier
 {
     public void SendEmail(string address, string subject, string body)
     {
-        logger.LogInformation($"To: {address}\nSubject: {subject}\n\n{body}");
+        const string separatorStart = "============ EMAIL ============ ";
+        const string separatorEnd = "========== EMAIL END ========== ";
+        logger.LogInformation($"{separatorStart}To: {address}\nSubject: {subject}\n\n{body}\n{separatorEnd}");
     }
 }
