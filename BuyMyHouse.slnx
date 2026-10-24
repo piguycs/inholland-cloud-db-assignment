@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="CollectPendingApplications/CollectPendingApplications.csproj" />
+  <Project Path="ProcessMortgageApplication/ProcessMortgageApplication.csproj" />
   <Project Path="QueryAvailableHouses/QueryAvailableHouses.csproj" />
   <Project Path="SubmitMortgageApplication/SubmitMortgageApplication.csproj" />
 </Solution>
