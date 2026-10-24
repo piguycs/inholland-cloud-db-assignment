@@ -5,4 +5,5 @@
   <Project Path="ProcessMortgageApplication/ProcessMortgageApplication.csproj" />
   <Project Path="QueryAvailableHouses/QueryAvailableHouses.csproj" />
   <Project Path="SubmitMortgageApplication/SubmitMortgageApplication.csproj" />
+  <Project Path="UserNotifier/UserNotifier.csproj" />
 </Solution>
