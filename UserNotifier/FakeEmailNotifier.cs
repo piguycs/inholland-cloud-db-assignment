@@ -5,7 +5,7 @@ namespace UserNotifier;
 /// <summary>
 /// Logs data to the console instead of sending an actual email.
 /// </summary>
-public class UserNotifier(ILogger<UserNotifier> logger) : IUserNotifier
+public class FakeEmailNotifier(ILogger<FakeEmailNotifier> logger) : IUserNotifier
 {
     public void SendEmail(string address, string subject, string body)
     {
