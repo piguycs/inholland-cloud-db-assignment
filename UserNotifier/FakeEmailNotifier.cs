@@ -5,7 +5,7 @@ namespace UserNotifier;
 /// <summary>
 /// Logs data to the console instead of sending an actual email.
 /// </summary>
-public class FakeEmailNotifier(ILogger<FakeEmailNotifier> logger, Uri mortgageApplicationQueryUrl) : IUserNotifier
+public class FakeEmailNotifier(Uri mortgageApplicationQueryUrl) : IUserNotifier
 {
     public void SendApproveHouseEmail(string to, string houseAddress, Guid applicationId)
     {
@@ -23,6 +23,6 @@ public class FakeEmailNotifier(ILogger<FakeEmailNotifier> logger, Uri mortgageAp
         var url = urlBuilder.Uri.AbsoluteUri;
         var body = $"You are eligible to purchase the house at {houseAddress}. Please view your application at {url}";
         
-        logger.LogInformation($"{separatorStart}To: {to}\nSubject: {subject}\n\n{body}\n{separatorEnd}");
+        Console.WriteLine($"{separatorStart}\nTo: {to}\nSubject: {subject}\n\n{body}\n{separatorEnd}");
     }
 }

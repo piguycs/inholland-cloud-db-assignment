@@ -30,9 +30,7 @@ if (!Uri.TryCreate(queryUrlSetting, UriKind.Absolute, out var mortgageApplicatio
     throw new InvalidOperationException("MortgageApplicationQueryUrl must be an absolute HTTP or HTTPS URL");
 }
 
-builder.Services.AddScoped<IUserNotifier>(services => new FakeEmailNotifier(
-    services.GetRequiredService<ILogger<FakeEmailNotifier>>(),
-    mortgageApplicationQueryUrl));
+builder.Services.AddScoped<IUserNotifier>(services => new FakeEmailNotifier(mortgageApplicationQueryUrl));
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
 {
