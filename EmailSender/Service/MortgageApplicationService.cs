@@ -12,6 +12,7 @@ public class MortgageApplicationService(AppDbContext db): IMortgageApplicationSe
         return await db.MortgageApplicationResults
             .AsNoTracking()
             .Include(result => result.MortgageApplication)
+            .ThenInclude(application => application.House)
             .SingleOrDefaultAsync(result => result.Id == resultId, cancellationToken);
     }
 }

@@ -7,10 +7,15 @@ namespace UserNotifier;
 /// </summary>
 public class FakeEmailNotifier(ILogger<FakeEmailNotifier> logger) : IUserNotifier
 {
-    public void SendEmail(string address, string subject, string body)
+    public void SendApproveHouseEmail(string to, string houseAddress, Guid applicationId)
     {
         const string separatorStart = "============ EMAIL ============ ";
         const string separatorEnd = "========== EMAIL END ========== ";
-        logger.LogInformation($"{separatorStart}To: {address}\nSubject: {subject}\n\n{body}\n{separatorEnd}");
+        const string subject = "Eligible to purchase house";
+        
+        var url = $"this-url-is-not-real/{applicationId}";
+        var body = $"You are eligible to purchase the house at {houseAddress}. Please view your application at {url}";
+        
+        logger.LogInformation($"{separatorStart}To: {to}\nSubject: {subject}\n\n{body}\n{separatorEnd}");
     }
 }

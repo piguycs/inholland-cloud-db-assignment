@@ -34,6 +34,8 @@ public class EmailSender(ILogger<EmailSender> logger,
             return;
         }
 
-        userNotifier.SendEmail(result.MortgageApplication.Email, "Mortgage application result", message.MessageText);
+        userNotifier.SendApproveHouseEmail(result.MortgageApplication.Email, 
+                                           result.MortgageApplication.House.Address,
+                                           result.Id);
     }
 }

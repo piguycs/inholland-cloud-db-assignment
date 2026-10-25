@@ -10,6 +10,7 @@ public class MortgageApplication
 
     public decimal MonthlyIncome { get; init; }
     public long HouseId { get; init; }
+    public House House { get; init; } = null!;
 
     public DateTime CreatedAtUtc { get; init; }
 
