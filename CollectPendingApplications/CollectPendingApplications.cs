@@ -1,12 +1,13 @@
 using System.Text.Json;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
-using CollectPendingApplications.Service;
+using CollectPendingApplications.Queries;
+using Mediator;
 
 namespace CollectPendingApplications;
 
 public class CollectPendingApplications(ILogger<CollectPendingApplications> logger,
-                                        IMortgageApplicationService service)
+                                        IMediator mediator)
 {
     [Function("CollectPendingApplications")]
     [QueueOutput("pending-applications")]
@@ -15,7 +16,7 @@ public class CollectPendingApplications(ILogger<CollectPendingApplications> logg
     {
         logger.LogTrace("Collecting Pending Mortgage Applications");
 
-        var applications = await service.GetPendingAsync(cancellationToken);
+        var applications = await mediator.Send(new GetPendingApplicationsQuery(), cancellationToken);
 
         var messages = applications
             .Select(application => JsonSerializer.Serialize(application))

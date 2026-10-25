@@ -1,6 +1,6 @@
 using Azure.Monitor.OpenTelemetry.Exporter;
 using CollectPendingApplications.Data;
-using CollectPendingApplications.Service;
+using Mediator;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         .UseNpgsql(sqlConnection)
         .UseSnakeCaseNamingConvention());
 
-builder.Services.AddScoped<IMortgageApplicationService, MortgageApplicationService>();
+builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
 {
