@@ -1,12 +1,14 @@
 using System.Text.Json;
-using CollectEligibleApplications.Service;
+using CollectEligibleApplications.Commands;
+using CollectEligibleApplications.Queries;
+using Mediator;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 
 namespace CollectEligibleApplications;
 
 public class CollectEligibleApplications(ILogger<CollectEligibleApplications> logger,
-                                         IMortgageApplicationService service)
+                                         IMediator mediator)
 {
     [Function("CollectEligibleApplications")]
     [QueueOutput("unsent-emails")]
@@ -15,15 +17,15 @@ public class CollectEligibleApplications(ILogger<CollectEligibleApplications> lo
     {
         logger.LogTrace("Collecting Eligible Mortgage Applications");
 
-        var applications = (await service.GetEligibleAsync(cancellationToken)).ToList();
+        var applications = (await mediator.Send(new GetEligibleApplicationsQuery(), cancellationToken)).ToList();
 
         var messages = applications
             .Select(application => JsonSerializer.Serialize(application))
             .ToArray();
 
         // Clear before the output binding queues messages; a queue failure can lose notifications.
-        await service.ClearPendingNotificationsAsync(applications.Select(application => application.Id),
-                                                     cancellationToken);
+        var resultIds = applications.Select(application => application.Id).ToArray();
+        await mediator.Send(new ClearPendingNotificationsCommand(resultIds), cancellationToken);
 
         logger.LogInformation("Collected {Count} eligible mortgage applications", messages.Length);
 
