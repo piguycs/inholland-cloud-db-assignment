@@ -1,20 +1,21 @@
 using System.Text.Json;
+using Mediator;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SubmitMortgageApplication.Dto;
 using SubmitMortgageApplication.Exception;
-using SubmitMortgageApplication.Service;
+using SubmitMortgageApplication.Commands;
 
 namespace SubmitMortgageApplication;
 
 public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger,
-                                       IMortgageApplicationService service)
+                                       IMediator mediator)
 {
     [Function("SubmitMortgageApplication")]
     public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req,
-                                        CancellationToken ct)
+                                         CancellationToken ct)
     {
         logger.LogTrace("Collecting Mortgage Application");
 
@@ -40,7 +41,7 @@ public class SubmitMortgageApplication(ILogger<SubmitMortgageApplication> logger
 
         try
         {
-            var applicationId = await service.SubmitAsync(dto, ct);
+            var applicationId = await mediator.Send(new SubmitMortgageApplicationCommand(dto), ct);
 
             return new OkObjectResult(new
             {

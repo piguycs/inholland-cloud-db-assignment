@@ -1,17 +1,19 @@
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using SubmitMortgageApplication.Data;
-using SubmitMortgageApplication.Dto;
 using SubmitMortgageApplication.Exception;
 using SubmitMortgageApplication.Models;
 
-namespace SubmitMortgageApplication.Service;
+namespace SubmitMortgageApplication.Commands.Handlers;
 
-public class MortgageApplicationService(AppDbContext db): IMortgageApplicationService
+public sealed class SubmitMortgageApplicationCommandHandler(AppDbContext db)
+    : ICommandHandler<SubmitMortgageApplicationCommand, Guid>
 {
-    public async Task<Guid> SubmitAsync(MortgageApplicationReq request, CancellationToken cancellationToken = default)
+    public async ValueTask<Guid> Handle(SubmitMortgageApplicationCommand command,
+                                       CancellationToken cancellationToken)
     {
-
+        var request = command.Request;
         var application = new MortgageApplication
         {
             Email = request.Email,
@@ -20,7 +22,7 @@ public class MortgageApplicationService(AppDbContext db): IMortgageApplicationSe
             MonthlyIncome = request.MonthlyIncome,
             HouseId = request.HouseId,
         };
-        
+
         db.MortgageApplications.Add(application);
 
         try
