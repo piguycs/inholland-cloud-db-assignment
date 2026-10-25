@@ -1,17 +1,20 @@
 using System.Text.Json;
 using Azure.Storage.Queues.Models;
 using EmailSender.Dto;
+using EmailSender.Service;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using UserNotifier;
 
 namespace EmailSender;
 
-public class EmailSender(ILogger<EmailSender> logger)
+public class EmailSender(ILogger<EmailSender> logger,
+                         IMortgageApplicationService service,
+                         IUserNotifier userNotifier)
 {
     [Function(nameof(EmailSender))]
-    public void Run([QueueTrigger("unsent-emails", Connection = "")] QueueMessage message,
-                    IUserNotifier userNotifier)
+    public async Task Run([QueueTrigger("unsent-emails", Connection = "")] QueueMessage message,
+                          CancellationToken cancellationToken)
     {
         logger.LogInformation("C# Queue trigger function processed: {messageText}", message.MessageText);
 
@@ -22,6 +25,15 @@ public class EmailSender(ILogger<EmailSender> logger)
             throw new JsonException("Invalid mortgage application message");
         }
 
-        userNotifier.SendEmail("test@test.test", "Test", message.MessageText);
+        var result = await service.GetByIdAsync(dto.Id, cancellationToken)
+            ?? throw new InvalidOperationException($"Mortgage application result {dto.Id} was not found");
+
+        if (!result.IsEligible || result.ExpiresAtUtc <= DateTime.UtcNow)
+        {
+            logger.LogInformation("Skipping ineligible or expired mortgage application result {ResultId}", result.Id);
+            return;
+        }
+
+        userNotifier.SendEmail(result.MortgageApplication.Email, "Mortgage application result", message.MessageText);
     }
 }
