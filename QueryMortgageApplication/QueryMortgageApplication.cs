@@ -2,15 +2,17 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using QueryMortgageApplication.Service;
+using Mediator;
+using QueryMortgageApplication.Queries;
 
 namespace QueryMortgageApplication;
 
 public class QueryMortgageApplication(ILogger<QueryMortgageApplication> logger,
-                                      IMortgageApplicationService service)
+                                      IMediator mediator)
 {
     [Function("QueryMortgageApplication")]
-    public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "get")] HttpRequest req)
+    public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "get")] HttpRequest req,
+                                         CancellationToken ct)
     {
         var applicationIds = req.Query["applicationId"];
         if (applicationIds.Count != 1
@@ -22,7 +24,7 @@ public class QueryMortgageApplication(ILogger<QueryMortgageApplication> logger,
 
         logger.LogTrace("Collecting mortgage application result {ResultId}", resultId);
 
-        var result = await service.GetByIdAsync(resultId, req.HttpContext.RequestAborted);
+        var result = await mediator.Send(new GetMortgageApplicationResultQuery(resultId), ct);
         if (result is null)
         {
             return new NotFoundObjectResult("Mortgage application result was not found");

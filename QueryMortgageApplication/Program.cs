@@ -1,11 +1,11 @@
 using Azure.Monitor.OpenTelemetry.Exporter;
+using Mediator;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using QueryMortgageApplication.Data;
-using QueryMortgageApplication.Service;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
@@ -19,7 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         .UseNpgsql(sqlConnection)
         .UseSnakeCaseNamingConvention());
 
-builder.Services.AddScoped<IMortgageApplicationService, MortgageApplicationService>();
+builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
 {
