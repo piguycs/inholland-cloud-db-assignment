@@ -1,4 +1,5 @@
 using Azure.Monitor.OpenTelemetry.Exporter;
+using Mediator;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MortgageEligibilityCheck;
 using ProcessMortgageApplication.Data;
-using ProcessMortgageApplication.Service;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
@@ -20,7 +20,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         .UseNpgsql(sqlConnection)
         .UseSnakeCaseNamingConvention());
 
-builder.Services.AddScoped<IMortgageApplicationService, MortgageApplicationService>();
+builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
 builder.Services.AddScoped<IEligibilityChecker, EligibilityChecker>();
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
