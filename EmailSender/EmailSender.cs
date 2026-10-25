@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Azure.Storage.Queues.Models;
 using EmailSender.Dto;
-using EmailSender.Service;
+using EmailSender.Queries;
+using Mediator;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using UserNotifier;
@@ -9,7 +10,7 @@ using UserNotifier;
 namespace EmailSender;
 
 public class EmailSender(ILogger<EmailSender> logger,
-                         IMortgageApplicationService service,
+                         IMediator mediator,
                          IUserNotifier userNotifier)
 {
     [Function(nameof(EmailSender))]
@@ -25,7 +26,7 @@ public class EmailSender(ILogger<EmailSender> logger,
             throw new JsonException("Invalid mortgage application message");
         }
 
-        var result = await service.GetByIdAsync(dto.Id, cancellationToken)
+        var result = await mediator.Send(new GetNotificationResultQuery(dto.Id), cancellationToken)
             ?? throw new InvalidOperationException($"Mortgage application result {dto.Id} was not found");
 
         if (!result.IsEligible || result.ExpiresAtUtc <= DateTime.UtcNow)
