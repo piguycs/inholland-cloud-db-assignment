@@ -23,6 +23,13 @@ runs, set it in `EmailSender/local.settings.json` under `Values`; the included
 value matches the query app's launch profile on port 7098. If you start that app
 on a different port, update the setting to match.
 
+The query function reads `applicationId` as a result ID (`mortgage_application_results.id`)
+and returns the eligibility result, applicant details, and house as JSON. Missing,
+invalid, or empty IDs return 400, unknown results return 404, and expired results
+return 410. Viewing a result does not delete the stored application or income.
+Configure `PostgresConnectionString` for the query app just as for the other apps.
+Example requests are in `QueryMortgageApplication/apitest.http`.
+
 ## License
 
 This codebase is licensed under the GNU Affero Public License v3.0

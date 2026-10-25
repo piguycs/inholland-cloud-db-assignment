@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:7098/api/QueryMortgageApplication
+# Replace with mortgage_application_results.id from an email or the database.
+@applicationId = 00000000-0000-0000-0000-000000000001
+
+### View an application result (200, or 410 when expired)
+GET {{baseUrl}}?applicationId={{applicationId}}
+Accept: application/json
+
+### Missing ID (400)
+GET {{baseUrl}}
+
+### Invalid ID (400)
+GET {{baseUrl}}?applicationId=invalid
