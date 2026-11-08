@@ -45,6 +45,11 @@ return 410. Viewing a result does not delete the stored application or income.
 Configure `PostgresConnectionString` for the query app just as for the other apps.
 Example requests are in `QueryMortgageApplication/apitest.http`.
 
+## Deployment notes
+
+Since Azure functions are used for all parts of the application, they can be individually scaled. IT uses the CQRS
+pattern, so all the read operations can work on a read replica of the database.
+
 ## Additional notes
 
 I am unsure how deterministic the deployments will be. Right now, I have API
