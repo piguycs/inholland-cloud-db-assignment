@@ -55,10 +55,74 @@ return 410. Viewing a result does not delete the stored application or income.
 Configure `SqlServerConnectionString` for the query app just as for the other apps.
 Example requests are in `QueryMortgageApplication/apitest.http`.
 
+## Local testing with curl
+
+Start the database as described above and run Azurite for the
+`UseDevelopmentStorage=true` setting. Start all seven function apps using their
+IDE launch profiles (ports in `Properties/launchSettings.json`). With Azure
+Functions Core Tools, run `func start --port <port>` from each app's directory
+in a separate terminal, using those same ports. For testing, I had used
+Jetbrains Rider's "Run multiple projects" feature on the root solution.
+
+1. List the seeded houses. Expect HTTP 200 and five houses on a fresh database:
+
+```sh
+curl -i http://localhost:7002/api/QueryAvailableHouses
+```
+
+2. Submit an application for seeded house 2. Expect HTTP 200 with an application ID:
+
+```sh
+curl -i http://localhost:7053/api/SubmitMortgageApplication \
+     -H 'Content-Type: application/json' \
+     -d '{"email":"example@example.nl","firstName":"Jane","lastName":"Doe","monthlyIncome":3000,"houseId":2}'
+```
+
+3. Trigger the midnight collector manually, then wait for
+   `ProcessMortgageApplication` to log the eligibility result:
+
+```sh
+curl -i http://localhost:7271/admin/functions/CollectPendingApplications \
+     -H 'Content-Type: application/json' \
+     -d '{"input":""}'
+```
+
+4. Trigger the morning collector, then wait for `EmailSender` to print the fake
+   email containing the result link:
+
+```sh
+curl -i http://localhost:7118/admin/functions/CollectEligibleApplications \
+     -H 'Content-Type: application/json' -d '{"input":""}'
+```
+
+   These [local admin endpoints](https://learn.microsoft.com/en-us/azure/azure-functions/functions-run-local)
+   let you run the timers without waiting for their schedules. HTTP 202 means
+   execution was accepted; check the function logs for completion before continuing.
+
+5. Copy the result ID from the email link into this request. It differs from the
+   application ID returned during submission. Expect HTTP 200 with
+   `isEligible: true` for this example, or HTTP 410 after the result expires:
+
+```sh
+curl -i 'http://localhost:7098/api/QueryMortgageApplication?applicationId=REPLACE_WITH_RESULT_ID'
+```
+
+For a quick validation check, query without an ID; expect HTTP 400:
+
+```sh
+curl -i http://localhost:7098/api/QueryMortgageApplication
+```
+
 ## Deployment notes
 
-Since Azure functions are used for all parts of the application, they can be individually scaled. IT uses the CQRS
-pattern, so all the read operations can work on a read replica of the database.
+Since Azure functions are used for all parts of the application, they can be
+individually scaled. IT uses the CQRS pattern, so all the read operations can
+work on a read replica of the database.
+
+This is a proof of concept with no security measures, and the email sender is
+not connected to any real SMTP server either. However, this can be changed
+easily through dependency injection, by just swapping out the implementation of
+the email sender.
 
 ## Additional notes
 
