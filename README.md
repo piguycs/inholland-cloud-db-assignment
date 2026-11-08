@@ -1,8 +1,18 @@
 # BuyMyHouse - Submission for CLC Azure Functions Assignment
 
-Use docker-compose to start the database server. The applications should be
-configured to connect to it via the local.settings.json file. For this
-assignment submission, I have included these files in the repo.
+Run `docker compose up -d` to start SQL Server 2022 Developer. The `db-init`
+service waits for SQL Server, then runs `init.sql` to create the `mortgages`
+database, application login, tables, and five sample houses. Check initialization
+with `docker compose logs db-init` before starting the function apps.
+
+All seven function apps use `SqlServerConnectionString` in their included
+`local.settings.json` files, connecting to `localhost,1433` as `mortgage_backend`.
+The included passwords and `TrustServerCertificate=True` are for local development.
+For deployment, set `SqlServerConnectionString` in each function app's settings.
+
+Existing PostgreSQL data is not migrated. To reset the local SQL Server database,
+run `docker compose down` followed by `docker compose up -d`; the initializer
+will create and seed a fresh database.
 
 ## Overview of the functions in this repo
 
@@ -42,7 +52,7 @@ The query function reads `applicationId` as a result ID (`mortgage_application_r
 and returns the eligibility result, applicant details, and house as JSON. Missing,
 invalid, or empty IDs return 400, unknown results return 404, and expired results
 return 410. Viewing a result does not delete the stored application or income.
-Configure `PostgresConnectionString` for the query app just as for the other apps.
+Configure `SqlServerConnectionString` for the query app just as for the other apps.
 Example requests are in `QueryMortgageApplication/apitest.http`.
 
 ## Deployment notes

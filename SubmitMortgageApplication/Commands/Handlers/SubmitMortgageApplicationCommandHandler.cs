@@ -1,6 +1,6 @@
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 using SubmitMortgageApplication.Data;
 using SubmitMortgageApplication.Exception;
 using SubmitMortgageApplication.Models;
@@ -30,11 +30,8 @@ public sealed class SubmitMortgageApplicationCommandHandler(AppDbContext db)
             await db.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (
-            ex.InnerException is PostgresException
-            {
-                SqlState: PostgresErrorCodes.ForeignKeyViolation,
-                ConstraintName: "mortgage_applications_house_id_fkey"
-            })
+            ex.InnerException is SqlException { Number: 547 } sqlException
+            && sqlException.Message.Contains("mortgage_applications_house_id_fkey", StringComparison.Ordinal))
         {
             throw new HouseNotFoundException(request.HouseId, ex);
         }

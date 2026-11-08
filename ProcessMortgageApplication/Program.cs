@@ -12,12 +12,12 @@ var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.ConfigureFunctionsWebApplication();
 
-var sqlConnection = builder.Configuration["PostgresConnectionString"]
-                    ?? throw new InvalidOperationException("PostgresConnectionString is missing");
+var sqlConnection = builder.Configuration["SqlServerConnectionString"]
+                    ?? throw new InvalidOperationException("SqlServerConnectionString is missing");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options
-        .UseNpgsql(sqlConnection)
+        .UseSqlServer(sqlConnection)
         .UseSnakeCaseNamingConvention());
 
 builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
